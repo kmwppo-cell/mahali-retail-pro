@@ -1,5 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { AlertTriangle, Bell, Moon, PackageX, Receipt, Settings, Sun, UserRound } from "lucide-react";
+import {
+  AlertTriangle,
+  Bell,
+  Moon,
+  PackageX,
+  Receipt,
+  Settings,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { EmptyState } from "@/components/app/states";
