@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The app shell (sidebar, top bar, providers) lives in `src/routes/__root.tsx`; every page is a flat route file under `src/routes/`. Why: one layout, no nested layout routes to keep in sync.
+- Navigation entries come from `src/lib/nav.ts`. Why: sidebar, top-bar title and active state share one list.
+- Layout is RTL: use logical utilities (`ps-`, `pe-`, `ms-`, `start-`, `end-`, `text-start`), never left/right ones. Why: physical sides mirror wrongly in Arabic.
+- Format every amount with `money()` from `useSettings()` and dates with `formatDate()`. Why: currency is user-configurable.
+- Shared UI goes in `src/components/app/` (`DataTable`, `PageHeader`, `StatCard`, `StatusBadge`, `EmptyState`, `ErrorState`, `PageLoading`); list pages keep search and page in the URL via `src/lib/list-search.ts`. Why: consistent screens.
+- Demo data lives only in `src/data/demo.ts` and is read-only; actions that are not built say so instead of simulating a save. Why: the owner forbids pretending data is stored.
+- Installable through `public/manifest.webmanifest` only; no service worker. Why: offline was not requested and workers break previews.
