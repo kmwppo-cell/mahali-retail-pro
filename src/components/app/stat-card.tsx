@@ -25,10 +25,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "primary" }: S
   return (
     <div className="rounded-xl border bg-card p-4 shadow-card">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1.5">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="truncate text-2xl font-bold tabular-nums text-card-foreground">{value}</p>
-        </div>
+        <p className="min-w-0 text-sm text-muted-foreground">{label}</p>
         <div
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-lg",
@@ -38,6 +35,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "primary" }: S
           <Icon className="size-5" aria-hidden="true" />
         </div>
       </div>
+      <p className="mt-2 text-xl font-bold tabular-nums text-card-foreground">{value}</p>
       {hint ? <p className="mt-2 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );

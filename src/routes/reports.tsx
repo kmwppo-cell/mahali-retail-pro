@@ -87,8 +87,18 @@ function ReportsPage() {
                   );
                 }}
               />
-              <Bar dataKey="sales" fill="var(--color-sales)" radius={[5, 5, 0, 0]} />
-              <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[5, 5, 0, 0]} />
+              <Bar
+                isAnimationActive={false}
+                dataKey="sales"
+                fill="var(--color-sales)"
+                radius={[5, 5, 0, 0]}
+              />
+              <Bar
+                isAnimationActive={false}
+                dataKey="expenses"
+                fill="var(--color-expenses)"
+                radius={[5, 5, 0, 0]}
+              />
             </BarChart>
           </ChartContainer>
         </section>

@@ -110,7 +110,12 @@ function DashboardPage() {
                   );
                 }}
               />
-              <Bar dataKey="total" fill="var(--color-total)" radius={[6, 6, 0, 0]} />
+              <Bar
+                isAnimationActive={false}
+                dataKey="total"
+                fill="var(--color-total)"
+                radius={[6, 6, 0, 0]}
+              />
             </BarChart>
           </ChartContainer>
         </section>
