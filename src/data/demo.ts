@@ -5,20 +5,9 @@
 
 export const DEMO_TODAY = "2026-12-28";
 
-export type Category = { id: string; name: string; description: string };
+import type { Category, Product } from "./catalog/types";
 
-export type Product = {
-  id: string;
-  sku: string;
-  barcode: string;
-  name: string;
-  categoryId: string;
-  unit: string;
-  cost: number;
-  price: number;
-  stock: number;
-  minStock: number;
-};
+export type { Category, Product } from "./catalog/types";
 
 export type Customer = {
   id: string;

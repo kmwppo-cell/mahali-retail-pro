@@ -1,11 +1,21 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Package } from "lucide-react";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 
-import { ComingSoonButton } from "@/components/app/coming-soon-button";
+import {
+  DeleteCatalogDialog,
+  ProductDialog,
+  type DeleteCatalogTarget,
+} from "@/components/app/catalog-dialogs";
+import { CatalogNotice } from "@/components/app/catalog-notice";
 import { DataTable, type DataColumn } from "@/components/app/data-table";
 import { PageHeader } from "@/components/app/page-header";
+import { ErrorState, PageLoading } from "@/components/app/states";
 import { StatusBadge } from "@/components/app/status-badge";
-import { categoryName, products, stockLevel, type Product } from "@/data/demo";
+import { Button } from "@/components/ui/button";
+import { catalogErrorMessage, type StoredProduct } from "@/data/catalog";
+import { stockLevel } from "@/data/demo";
+import { useCatalog } from "@/lib/catalog-query";
 import { listSearchSchema, mergeListSearch, type ListSearchPatch } from "@/lib/list-search";
 import { pageHead } from "@/lib/seo";
 import { useSettings } from "@/lib/settings";
@@ -17,13 +27,42 @@ export const Route = createFileRoute("/products")({
 });
 
 function ProductsPage() {
+  return (
+    <ClientOnly fallback={<PageLoading />}>
+      <ProductsContent />
+    </ClientOnly>
+  );
+}
+
+function ProductsContent() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { money } = useSettings();
+  const { data: catalog, isLoading, isError, error, refetch } = useCatalog();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<StoredProduct | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteCatalogTarget | null>(null);
   const onSearchChange = (patch: ListSearchPatch) =>
     navigate({ to: ".", search: (prev) => mergeListSearch(prev, patch), replace: true });
 
-  const columns: DataColumn<Product>[] = [
+  if (isLoading) return <PageLoading />;
+  if (isError) {
+    return (
+      <div className="page-container">
+        <ErrorState
+          title="تعذّر تحميل المنتجات"
+          description={catalogErrorMessage(error)}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    );
+  }
+  if (!catalog) return <PageLoading />;
+
+  const categoryLabel = (categoryId: string) =>
+    catalog.categories.find((category) => category.id === categoryId)?.name ?? "غير مصنف";
+
+  const columns: DataColumn<StoredProduct>[] = [
     {
       id: "name",
       header: "المنتج",
@@ -36,7 +75,7 @@ function ProductsPage() {
         </div>
       ),
     },
-    { id: "category", header: "التصنيف", cell: (row) => categoryName(row.categoryId) },
+    { id: "category", header: "التصنيف", cell: (row) => categoryLabel(row.categoryId) },
     {
       id: "cost",
       header: "التكلفة",
@@ -65,6 +104,36 @@ function ProductsPage() {
         return <StatusBadge tone="success">متوفر</StatusBadge>;
       },
     },
+    {
+      id: "actions",
+      header: "إجراءات",
+      className: "whitespace-nowrap",
+      cell: (row) => (
+        <div className="flex gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`تعديل المنتج ${row.name}`}
+            onClick={() => {
+              setEditingProduct(row);
+              setDialogOpen(true);
+            }}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`حذف المنتج ${row.name}`}
+            onClick={() => setDeleteTarget({ kind: "product", product: row })}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -72,15 +141,26 @@ function ProductsPage() {
       <PageHeader
         title="المنتجات"
         description="كل الأصناف المعروضة للبيع مع أسعارها وكمياتها."
-        actions={<ComingSoonButton label="إضافة منتج" />}
+        actions={
+          <Button
+            onClick={() => {
+              setEditingProduct(null);
+              setDialogOpen(true);
+            }}
+          >
+            <Plus aria-hidden="true" />
+            إضافة منتج
+          </Button>
+        }
       />
+      <CatalogNotice />
       <DataTable
         label="قائمة المنتجات"
-        rows={products}
+        rows={catalog.products}
         columns={columns}
         getRowId={(row) => row.id}
         getSearchText={(row) =>
-          `${row.name} ${row.sku} ${row.barcode} ${categoryName(row.categoryId)}`
+          `${row.name} ${row.sku} ${row.barcode} ${categoryLabel(row.categoryId)}`
         }
         searchPlaceholder="ابحث بالاسم أو الرمز أو الباركود"
         query={search.q ?? ""}
@@ -89,6 +169,21 @@ function ProductsPage() {
         emptyIcon={Package}
         emptyTitle="لا توجد منتجات بعد"
         emptyDescription="أضف أول منتج ليظهر هنا."
+      />
+      <ProductDialog
+        open={dialogOpen}
+        product={editingProduct}
+        categories={catalog.categories}
+        onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) setEditingProduct(null);
+        }}
+      />
+      <DeleteCatalogDialog
+        target={deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
       />
     </div>
   );

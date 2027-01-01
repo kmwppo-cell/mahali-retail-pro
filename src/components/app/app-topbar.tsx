@@ -166,7 +166,7 @@ function UserMenu() {
         <DropdownMenuLabel className="font-normal">
           <span className="block font-semibold">وضع العرض التجريبي</span>
           <span className="block text-xs text-muted-foreground">
-            لا يوجد تسجيل دخول في هذه المرحلة، والتغييرات لا تُحفظ.
+            لا يوجد تسجيل دخول. تُحفظ تعديلات المنتجات والتصنيفات في هذا المتصفح فقط.
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

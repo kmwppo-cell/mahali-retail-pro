@@ -83,7 +83,7 @@ export function AppSidebar() {
           <p className="truncate font-semibold text-sidebar-accent-foreground">
             {settings.shopName}
           </p>
-          <p>نسخة تجريبية: البيانات للعرض فقط ولا تُحفظ.</p>
+          <p>بيانات توضيحية؛ تعديلات المنتجات والتصنيفات تُحفظ محلياً.</p>
         </div>
       </SidebarFooter>
       <SidebarRail />
